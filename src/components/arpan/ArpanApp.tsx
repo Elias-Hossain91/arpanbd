@@ -135,9 +135,14 @@ export function ArpanApp() {
     return l;
   }, [activeCat, query, district, allItems]);
 
+  // While the saved session is still being read, nobody counts as signed out: sending a signed-in
+  // person to the sign-in page here is what made the app look like it kept logging them out.
+  const toAuth = () => {
+    if (!authLoading) navigate({ to: "/auth" });
+  };
   const requireAuth = () => {
     if (!user) {
-      navigate({ to: "/auth" });
+      toAuth();
       return false;
     }
     return true;
@@ -203,7 +208,7 @@ export function ArpanApp() {
             user={user}
             favorites={favorites}
             toggleFavorite={toggleFavorite}
-            goAuth={() => navigate({ to: "/auth" })}
+            goAuth={() => toAuth()}
             onNotificationClick={() => setScreen("notifications")}
           />
         )}
@@ -231,7 +236,7 @@ export function ArpanApp() {
         {screen === "post" && (
           <PostScreen
             user={user}
-            goAuth={() => navigate({ to: "/auth" })}
+            goAuth={() => toAuth()}
             onDone={async () => {
               await loadPosts();
               setScreen("activity");
@@ -244,7 +249,7 @@ export function ArpanApp() {
             myPosts={dbItems.filter((i) => i._userId === user?.id)}
             favCount={favorites.size}
             signOut={signOut}
-            goAuth={() => navigate({ to: "/auth" })}
+            goAuth={() => toAuth()}
             refresh={loadPosts}
           />
         )}
@@ -255,10 +260,10 @@ export function ArpanApp() {
       <nav className="fixed bottom-0 left-0 right-0 z-30 bg-paper border-t border-border">
         <div className="mx-auto w-full max-w-3xl relative flex items-stretch justify-around" style={{ height: 68 }}>
           <NavBtn icon={Home} label="হোম" active={screen === "home"} onClick={() => setScreen("home")} />
-          <NavBtn icon={MessageCircle} label="বার্তা" active={screen === "messages"} onClick={() => (user ? setScreen("messages") : navigate({ to: "/auth" }))} />
-          <PostBtn onClick={() => (user ? setScreen("post") : navigate({ to: "/auth" }))} />
-          <NavBtn icon={Bell} label="নোটিস" active={screen === "notifications"} onClick={() => (user ? setScreen("notifications") : navigate({ to: "/auth" }))} />
-          <NavBtn icon={User} label="আমি" active={screen === "activity"} onClick={() => (user ? setScreen("activity") : navigate({ to: "/auth" }))} />
+          <NavBtn icon={MessageCircle} label="বার্তা" active={screen === "messages"} onClick={() => (user ? setScreen("messages") : toAuth())} />
+          <PostBtn onClick={() => (user ? setScreen("post") : toAuth())} />
+          <NavBtn icon={Bell} label="নোটিস" active={screen === "notifications"} onClick={() => (user ? setScreen("notifications") : toAuth())} />
+          <NavBtn icon={User} label="আমি" active={screen === "activity"} onClick={() => (user ? setScreen("activity") : toAuth())} />
         </div>
       </nav>
     </div>
